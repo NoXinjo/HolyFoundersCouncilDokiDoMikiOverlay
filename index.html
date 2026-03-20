@@ -17,7 +17,21 @@
 
     <script>
         const supabaseClient = supabase.createClient('https://nnioriqsnausxvyryxks.supabase.co', 'sb_publishable_VXGhAv_AZwhwj17jVPa5mA_mVQ7_qyG');
-
+        
+        const channel = supabaseClient
+           .channel('schema-db-changes')
+           .on(
+        'postgres_changes', 
+        { event: 'INSERT', schema: 'public', table: 'crimes' }, 
+        (payload) => {
+            console.log('NEW CRIME DETECTED:', payload);
+            showAlert(payload.new);
+        }
+    )
+    .subscribe((status) => {
+        console.log("REALTIME STATUS:", status);
+        // This will show in your browser console if you open overlay.html directly
+    });
         // Listen for new crimes
         supabaseClient
             .channel('public:crimes')
