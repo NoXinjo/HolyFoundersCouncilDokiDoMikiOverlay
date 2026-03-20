@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        #alert { opacity: 0; transition: all 0.5s ease-in-out; transform: translateY(20px); }
+        #alert.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-transparent overflow-hidden">
+    <div id="alert" class="p-4 m-6 border-l-4 border-red-600 bg-black bg-opacity-90 text-white w-80 shadow-2xl">
+        <h1 class="text-xs font-black uppercase tracking-tighter text-red-500">New Entry Sequence:</h1>
+        <p id="crime-title" class="text-lg font-mono font-bold leading-tight"></p>
+        <p id="crime-date" class="text-[10px] text-neutral-400 font-mono"></p>
+    </div>
+
+    <script>
+        const supabaseClient = supabase.createClient('https://nnioriqsnausxvyryxks.supabase.co', 'sb_publishable_VXGhAv_AZwhwj17jVPa5mA_mVQ7_qyG');
+
+        // Listen for new crimes
+        supabaseClient
+            .channel('public:crimes')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'crimes' }, payload => {
+                showAlert(payload.new);
+            })
+            .subscribe();
+
+        function showAlert(crime) {
+            const div = document.getElementById('alert');
+            document.getElementById('crime-title').innerText = crime.title;
+            document.getElementById('crime-date').innerText = crime.date;
+            
+            div.classList.add('show');
+            
+            // Hide after 8 seconds
+            setTimeout(() => { div.classList.remove('show'); }, 8000);
+        }
+    </script>
+</body>
+</html>
